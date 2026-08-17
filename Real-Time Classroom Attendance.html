@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<!-- saved from url=(0032)http://127.0.0.1:5500/index.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Title displayed on the browser tab -->
+    <title>Real-Time Classroom Attendance</title>
+
+    <!-- Import Chart.js library from CDN -->
+    <script src="./Real-Time Classroom Attendance_files/chart.js.download"></script>
+
+    <!-- Basic CSS styling -->
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 20px;
+        }
+
+        .chart-container {
+            width: 800px;
+            max-width: 90%;
+            height: 450px;
+            margin: 20px auto;
+        }
+
+        .info-panel {
+            margin: 10px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Real-Time Classroom Attendance Simulation</h2>
+    <div class="info-panel">
+        <p>Updates automatically every 3 seconds | Displaying most recent 8 records</p>
+    </div>
+
+    <!-- Chart Container -->
+    <div class="chart-container">
+        <canvas id="attendanceChart" width="900" height="506" style="display: block; box-sizing: border-box; height: 450px; width: 800px;"></canvas>
+    </div>
+
+    <script>
+        // Select the canvas element
+        const ctx = document.getElementById('attendanceChart').getContext('2d');
+
+        // Initial arrays for timestamps and attendance counts (starting with 8 initial records)
+        const initialLabels = [];
+        const initialData = [];
+
+        // Generate 8 initial data points for time intervals
+        const now = new Date();
+        for (let i = 7; i >= 0; i--) {
+            const time = new Date(now.getTime() - i * 3000);
+            initialLabels.push(time.toLocaleTimeString());
+            // Random initial attendance between 20 and 45 students
+            initialData.push(Math.floor(Math.random() * 26) + 20);
+        }
+
+        // Initialize Chart.js Bar Chart
+        const attendanceChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: initialLabels,
+                datasets: [{
+                    label: 'Students Present',
+                    data: initialData,
+                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    },
+                    title: {
+                        display: true,
+                        text: 'Live Attendance Records'
+                    }
+                },
+                scales: {
+                    y: {
+                        // Start the Y-axis from zero as required
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Number of Students'
+                        },
+                        suggestedMax: 50
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Time Interval'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Function to generate a new attendance value and update the chart
+        function updateAttendance() {
+            // Get current time string for interval label
+            const currentTimeStr = new Date().toLocaleTimeString();
+
+            // Generate a random attendance value between 15 and 50
+            const newAttendance = Math.floor(Math.random() * 36) + 15;
+
+            // Add new data to the arrays
+            attendanceChart.data.labels.push(currentTimeStr);
+            attendanceChart.data.datasets[0].data.push(newAttendance);
+
+            // Keep only the most recent 8 records
+            if (attendanceChart.data.labels.length > 8) {
+                attendanceChart.data.labels.shift(); // Remove oldest timestamp
+                attendanceChart.data.datasets[0].data.shift(); // Remove oldest attendance value
+            }
+
+            // Automatically update the chart visualization
+            attendanceChart.update();
+        }
+
+        // Generate a new attendance value every 3 seconds (3000 ms)
+        setInterval(updateAttendance, 3000);
+    </script>
+
+<!-- Code injected by live-server -->
+<script>
+	// <![CDATA[  <-- For SVG support
+	if ('WebSocket' in window) {
+		(function () {
+			function refreshCSS() {
+				var sheets = [].slice.call(document.getElementsByTagName("link"));
+				var head = document.getElementsByTagName("head")[0];
+				for (var i = 0; i < sheets.length; ++i) {
+					var elem = sheets[i];
+					var parent = elem.parentElement || head;
+					parent.removeChild(elem);
+					var rel = elem.rel;
+					if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
+						var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
+						elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
+					}
+					parent.appendChild(elem);
+				}
+			}
+			var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
+			var address = protocol + window.location.host + window.location.pathname + '/ws';
+			var socket = new WebSocket(address);
+			socket.onmessage = function (msg) {
+				if (msg.data == 'reload') window.location.reload();
+				else if (msg.data == 'refreshcss') refreshCSS();
+			};
+			if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
+				console.log('Live reload enabled.');
+				sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
+			}
+		})();
+	}
+	else {
+		console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
+	}
+	// ]]>
+</script>
+
+
+</body></html>
