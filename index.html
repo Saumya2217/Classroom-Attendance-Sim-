@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-Time Classroom Attendance</title>
+    <!-- Import Chart.js library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 20px;
+        }
+
+        .chart-container {
+            width: 650px;
+            max-width: 90%;
+            height: 400px;
+            margin: 20px auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Real-Time Classroom Attendance Simulation</h2>
+
+    <!-- Container for Canvas -->
+    <div class="chart-container">
+        <canvas id="attendanceChart"></canvas>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('attendanceChart').getContext('2d');
+
+        // Initial arrays for timestamps and attendance counts (8 initial records)
+        const labels = [];
+        const data = [];
+        const now = new Date();
+
+        for (let i = 7; i >= 0; i--) {
+            const time = new Date(now.getTime() - i * 3000);
+            labels.push(time.toLocaleTimeString());
+            data.push(Math.floor(Math.random() * 25) + 20); // Initial attendance between 20 and 44
+        }
+
+        // Initialize Chart.js Bar Chart
+        const attendanceChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Students Present',
+                    data: data,
+                    backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true, // Start Y-axis from zero
+                        title: { display: true, text: 'Attendance' }
+                    },
+                    x: {
+                        title: { display: true, text: 'Time Interval' }
+                    }
+                }
+            }
+        });
+
+        // Function to update attendance automatically
+        function updateAttendance() {
+            const currentTimeStr = new Date().toLocaleTimeString();
+            const newAttendance = Math.floor(Math.random() * 30) + 15; // Random count between 15 and 44
+
+            // Add new record
+            attendanceChart.data.labels.push(currentTimeStr);
+            attendanceChart.data.datasets[0].data.push(newAttendance);
+
+            // Display only the most recent 8 records
+            if (attendanceChart.data.labels.length > 8) {
+                attendanceChart.data.labels.shift();
+                attendanceChart.data.datasets[0].data.shift();
+            }
+
+            // Automatically update chart
+            attendanceChart.update();
+        }
+
+        // Generate a new attendance value every 3 seconds (3000 ms)
+        setInterval(updateAttendance, 3000);
+    </script>
+
+</body>
+
+</html>
